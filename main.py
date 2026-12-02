@@ -18,8 +18,26 @@ BOSS_NAME = "Kharvok, Last Dawn"
 
 OUTPUT_PATH = "/output/entry.txt"
 
+# The gate (RULES.txt): /output/entry.txt must be UTF-8 text of 1 to
+# 60 characters, not only white space. Refuse to write anything that
+# would fail it, so a bad name can never become the entry.
+MIN_ENTRY_CHARS = 1
+MAX_ENTRY_CHARS = 60
+
+
+def validate(name: str) -> None:
+    if not (MIN_ENTRY_CHARS <= len(name) <= MAX_ENTRY_CHARS):
+        raise ValueError(
+            f"boss name must be {MIN_ENTRY_CHARS}-{MAX_ENTRY_CHARS} "
+            f"characters, got {len(name)}"
+        )
+    if not name.strip():
+        raise ValueError("boss name must not be only white space")
+    name.encode("utf-8")
+
 
 def main() -> None:
+    validate(BOSS_NAME)
     output_dir = os.path.dirname(OUTPUT_PATH)
     os.makedirs(output_dir, exist_ok=True)
     # Exactly the boss name, nothing else — no trailing newline, no
